@@ -3,6 +3,8 @@ import {ApiResponse} from "../utils/api-response.js";
 import { ApiError } from '../utils/api-error.js';
 import { asyncHandler } from '../utils/async-handler.js';
 import {emailVerificationMailgenContent, sendEmail} from "../utils/mail.js";
+// Add this to the top of the file
+import crypto from "crypto"; //by gemini
 
 const generateAccessAndRefreshToken = async (userId) =>{
     try {
@@ -19,10 +21,11 @@ const generateAccessAndRefreshToken = async (userId) =>{
 const registerUser = asyncHandler (async (req , res)=>{
     const {email, username,password , role} = req.body
 
-    const existedUser = User.findOne({
+    const existedUser =await User.findOne({
         $or: [{username} , {email}]
     });
 
+    console.log("Found existing user:", existedUser);
     if(existedUser){
         throw new ApiError(409, "user with email or username already existed",[])
 
@@ -35,19 +38,19 @@ const registerUser = asyncHandler (async (req , res)=>{
         isEmailVerified :false
     });
 
-    const { unHashedToken, hashedToken , tokenExpiry}= user.genarateTemporaryToken();
+    const { unHashedToken, hashedToken , tokenExpiry}= user.generateTemporaryToken();
     user.emailVerificationToken= hashedToken;
-    user.emailVerificationExpiry = tokenExpiry;
+    user.emailVerificationExpiry = tokenExpiry; 
     await user.save({validateBeforeSave: false});
     await sendEmail({
         email:user?.email,
-        subject :"Please verify your email",
+        subject :"Please verify your email", 
         mailgenContent : emailVerificationMailgenContent(user.username,
-            `${req.protocol}://${req.get("host")}/api/v1/users/verify-email/${unHashedToken}`,
+            `${req.protocol}://${req.get("host")}/api/v1/auth/verify-email/${unHashedToken}`,
         ),
 
     });
-    await User.findById(user._id).select(
+    const createdUser = await User.findById(user._id).select(
         "-password -refreshToken -emailVerificationToken -emailVerificationExpiry",
     );
     if(!createdUser){

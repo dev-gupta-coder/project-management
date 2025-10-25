@@ -3,7 +3,8 @@ import bcrypt from "bcrypt";
 // import jwt, {sign}  from "jsonwebtoken"
 import pkg from 'jsonwebtoken';
 const { sign } = pkg;
- 
+import crypto from "crypto";
+  
 
 // export const userSchema = new Schema(
 //   {
@@ -32,7 +33,7 @@ export const userSchema = new Schema({
 
 
 
-    usename: {
+    username: {
       type: String,
       required: true,
       unique: true,
@@ -113,18 +114,36 @@ userSchema.methods.generateRefreshToken = function (){
 );
 }
 
-userSchema.methods.generateTemporaryToken = function (){
-//   const { createHmac } = require('node:crypto');
+// userSchema.methods.generateTemporaryToken = function (){
+// //   const { createHmac } = require('node:crypto');
 
-  const secret = 'abcdefg';
-  const unHashedToken = crypto
-    .createHash('sha256', secret)
-    .update(unHashedToken)
-    .digest('hex');
-  console.log(hash);
-  // Prints:
-  //   c0fa1bc00531bd78ef38c628449c5102aeabd49b5dc3a2a516ea6ea959d6658e
-  const tokenExpiry = Date.now() + (20*60*1000) // 20 min
-  return { unHashedToken, hashedToken , tokenExpiry}
-}
+//   const secret = 'abcdefg';
+//   const unHashedToken = crypto
+//     .createHash('sha256', secret)
+//     .update(unHashedToken)
+//     .digest('hex');
+//   console.log(hash);
+//   // Prints:
+//   //   c0fa1bc00531bd78ef38c628449c5102aeabd49b5dc3a2a516ea6ea959d6658e
+//   const tokenExpiry = Date.now() + (20*60*1000) // 20 min
+//   return { unHashedToken, hashedToken , tokenExpiry}
+// In your user.models.js file
+
+//by gemini of above
+userSchema.methods.generateTemporaryToken = function () {
+    // 1. Create a simple, random, un-hashed token. This is what you send to the user.
+    const unHashedToken = crypto.randomBytes(20).toString("hex");
+
+    // 2. Create a secure, hashed version of the token. This is what you save in the database.
+    const hashedToken = crypto
+        .createHash("sha256")
+        .update(unHashedToken)
+        .digest("hex");
+
+    const tokenExpiry = Date.now() + 20 * 60 * 1000; // 20 mins expiry
+
+    // 3. Return all three values
+    return { unHashedToken, hashedToken, tokenExpiry };
+};
+// }
 export const User =mongoose.model("User", userSchema);    

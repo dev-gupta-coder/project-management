@@ -5,7 +5,7 @@ dotenv.config({
   path: './.env',
 });
 
-let port = process.env.PORT || 3000; //run PORT or 3000
+let port = process.env.PORT || 8000; //run PORT or 8000
 
 app.get('/', (req, res) => {
   res.send('Hello Duniya');
@@ -14,10 +14,10 @@ app.get('/', (req, res) => {
 connectDB()
 .then(() =>{
     app.listen(port, () => {
-  console.log(`Server is connected to the http://localhost:${port}`);
+  console.log(`✅Server is connected to the http://localhost:${port}`);
 });
 })
 .catch((err) =>{
-    console.error("MongoDB has not connected" , err);
+    console.error("❌MongoDB has not connected" , err);
     process.exit(1);
 }) 

@@ -1,9 +1,9 @@
 class ApiError extends Error{
-    constructor(statusCode ,error=[] , message="something is wrong" , stack="" ){
+    constructor(statusCode , message="something is wrong" ,error=[] , stack="" ){
         super(message)
         this.statusCode =statusCode
         this.error = error
-        this.data = data 
+        this.data = null   //data  =null by gemini
         this.message = message
         this.success = false
 

@@ -9,7 +9,7 @@ const sendEmail = async (options) =>{
             link : "https://taskmanager.com"
         }
     })
-    const emailTextual = mailGenerator.generatePlainText(options.mailgenContent)
+    const emailTextual = mailGenerator.generatePlaintext(options.mailgenContent)
     const emailhtml = mailGenerator.generate(                            // genarate text to support html
       options.mailgenContent
     );

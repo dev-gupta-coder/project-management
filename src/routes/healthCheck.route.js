@@ -5,4 +5,4 @@ const router = Router();
 router.route("/").get(healthCheck);
 router.route("/instagram").get(healthCheck);
 
-export default router;           
+export default router;            
